@@ -54,3 +54,7 @@ The tarball shape is the only coupling:
 mirror of a real fleet the GS provisions over SSH, exactly as the
 [Tutorial](https://github.com/perotheia/theia/wiki/Tutorial-6-Provision-Deploy)
 does.
+
+## Fleet VPN prerequisites
+
+`enroll/rig_enroll.py` mints per-rig Tailscale keys through the API: create an API access token in the **fleet** tailnet (Settings > Keys, max 90 days) and keep it only on this server at `~/.config/colony-fleet/ts_api_token` (mode 600); export it as `TS_API_TOKEN` when enrolling. The tailnet's tag policy (`tag:fleet-gs`, `tag:fleet-rig`) and the enrollment flow are on the colony wiki: [Fleet VPN](https://github.com/perotheia/colony/wiki/Fleet-VPN).
