@@ -24,24 +24,54 @@ the next Releases load.
 
 ![Releases & Distributions — the S3 planes](img/ch06-releases.png)
 
-## 3 — Fleet: enrol a rig
+## 3 — Fleet: add a device
 
-**Fleet** lists enrolled devices with their fleet type, base runtime, app SWP, and
-health.
+**Fleet** is one list of every device the GS knows: Mender devices and
+base-plane-only (colony) rigs. Each row shows the device name, its source
+(`Mender + colony` or `colony only`), role, address, group, base runtime, app,
+Mender auth, the **Com** badge (`mTLS` / `plaintext` / `down` / `unknown`) and the
+last run.
 
 ![Fleet view — enrolled rigs](img/ch06-fleet.png)
 
-Use **Connect Device ▾** to bring in a new board:
+**Add device** brings in a new board. The dialog asks for four things:
+
+- **Name** — lower-case letters, digits and `-`. It becomes the device identity:
+  Mender id, certificate name, VPN host name. There is no MAC or controller id
+  to type.
+- **Address** — an IPv4 address or host name the Ground Station can ssh to now.
+- **SSH user** — a user on the board that accepts the GS's ssh key and can run
+  sudo without a password.
+- **Role** — `master` or `zonal`.
+
+The GS first checks ssh (8 s). When the check fails the dialog says why: the
+board cannot be reached; the user does not accept the GS's ssh key (the dialog
+shows the key and the line to add to `~<user>/.ssh/authorized_keys`; do that,
+then press **Add device** again); the board's ssh host key is not the one seen
+before; the user cannot run sudo.
+
+Then the board is provisioned in the background and the **run drawer** opens:
+the list of tasks with each one's result (ok / changed / skipped / failed) and,
+at the end, "`<name>` is provisioned" with the VPN IP, the date the certificate
+is valid until, whether the device was accepted in Mender, the rig class and
+what was skipped by design. A failed run shows the failing task and its message.
+Pressing **Add device** again for a board whose run is still going answers
+"already running" and offers to open that run.
+
+The GS accepts the device in Mender by itself, and only the pending request
+whose identity is the device name and whose key is the key provision read from
+the board. When that does not match, the run says so and the device is left for
+you to accept by hand.
+
+**Deploy runtime** on a row picks a version from the runtime plane and installs
+it on that device; its progress is shown in the same run drawer.
+
+The three screenshots below show the earlier "Connect Device" dialogs, which the
+UI no longer has; they wait to be retaken (so does the Fleet view above):
 
 ![Connect Device menu](img/ch06-connect-menu.png)
 
-**Connect a new device** — the rig's Mender client is already checking in
-(pending in Mender). The GS **SSH-probes the host IP** to prefill the Controller
-ID and name, then dual-registers it (colony + Mender):
-
 ![Connect a new device — SSH-probe prefill](img/ch06-connect-new-device.png)
-
-**Preauthorize** accepts the device so it can receive deployments:
 
 ![Preauthorize a device](img/ch06-preauth-device.png)
 

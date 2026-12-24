@@ -4,34 +4,19 @@ Stand up the Ground Station: the Mender OTA gateway + the GS containers. The GS 
 a standalone `docker compose` — it never compiles or checks out the Theia source;
 its only coupling to the fleet is the `.mender` artifact contract.
 
-## Components
+**What must be true of the network:** `gs-web` adds the API key to every `/api` call it
+proxies (`web/nginx.conf.template`), so whoever can reach the web port can deploy to the
+fleet without a key. That is why `docker-compose.yml` binds that port to `GS_BIND`, by
+default the local address `127.0.0.1`: set it to the host's fleet-tailnet address, never
+`0.0.0.0`.
 
-| Dir | What |
-| --- | --- |
-| `mender/server/` | Mender OSS server bring-up (`up.sh` clones + composes Mender at a pinned tag; traefik + S3 route fixes) |
-| `mender/artifact/` | `build-artifact.sh` — pack a Theia release-dir into a `.mender` artifact |
-| `fleet/` | `fleet.py` — Mender Management API client (upload / deploy / status / devices) |
-| `enroll/` | `rig_enroll.py` — day-0 device enrolment over com gRPC (identity + PKI + VPN auth-key) |
-| `docker-compose.yml` | the Ground Station: Mender GW + the operator UX (web + API) |
+## Components and bring-up
 
-## Bring-up
-
-```sh
-# 1. stand up the Mender GW (clones Mender OSS, composes it; ~2-3 GB, opt-in)
-mender/server/up.sh up
-
-# 2. bring up the Ground Station (web + API + colony-api)
-docker compose up -d
-
-# 3. enrol a rig (day-0: identity + accept in deviceauth)
-mender/server/enroll-rig.sh <rig-host>          # mender-client side
-#   or, over com gRPC (richer: PKI + VPN key):
-enroll/rig_enroll.py <rig> ...
-```
-
-The GS web UI is then reachable at `:8090` (prod) / `:5173` (Vite dev). The
-`colony-api` container (`:8081` on the GS docker network) is the deploy engine the
-GS drives — see the [[Operator Guide|Operator-Guide]].
+The one setup document is in the repository:
+[`docs/INSTALL-FLEET-HOST.md`](https://github.com/perotheia/ground-station/blob/main/docs/INSTALL-FLEET-HOST.md).
+It lists what runs (the Mender server, `gs-api`, `gs-web`, `colony-api`, `gs-s3`), installs
+them with their secrets and `.env`, and gives the checks, the day-to-day commands and the
+removal. Operating the result: [[Operator Guide|Operator-Guide]].
 
 ## The `.mender` artifact contract
 
@@ -57,4 +42,4 @@ does.
 
 ## Fleet VPN prerequisites
 
-`enroll/rig_enroll.py` mints per-rig Tailscale keys through the API: create an API access token in the **fleet** tailnet (Settings > Keys, max 90 days) and keep it only on this server at `~/.config/colony-fleet/ts_api_token` (mode 600); export it as `TS_API_TOKEN` when enrolling. The tailnet's tag policy (`tag:fleet-gs`, `tag:fleet-rig`) and the enrollment flow are on the colony wiki: [Fleet VPN](https://github.com/perotheia/colony/wiki/Fleet-VPN).
+`gs-api` mints per-rig Tailscale keys through the API when it provisions a rig: create an API access token in the **fleet** tailnet (Settings > Keys, max 90 days) and keep it only on this server at `~/.config/colony-fleet/ts_api_token` (mode 600); `TS_API_TOKEN_PATH` in `.env` names that file. The tailnet's tag policy (`tag:fleet-gs`, `tag:fleet-rig`) and the enrollment flow are in colony's [`docs/fleet-vpn.md`](https://github.com/perotheia/colony/blob/main/docs/fleet-vpn.md).
