@@ -21,8 +21,9 @@ removal. Operating the result: [[Operator Guide|Operator-Guide]].
 ## The `.mender` artifact contract
 
 The device's on-device side — the `theia-release` / `theia-swp` Mender update
-modules + the Mender→UCM handoff state-scripts — lives in the **theia repo** and
-ships in the runtime `.deb`. The GS drives it *remotely*; it does not contain it.
+modules, a few lines each that call `theia-update` — lives in the **theia repo** and
+travels with the runtime (`theia-update` in the runtime `.deb`, the modules in the
+manifest's `ota/`). The GS drives it *remotely*; it does not contain it.
 The tarball shape is the only coupling:
 
 ```
