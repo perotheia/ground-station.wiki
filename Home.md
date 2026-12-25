@@ -19,7 +19,8 @@ with a web UI and a small API.
                     └── Mender Mgmt API + device pull ──┐
                                                         ▼
    colony (provision / orchestrate) ──runtime──►  fleet rigs (theia)
-                                                   on-device: VUCM ← UCM ← EXEC
+                                                   on-device: Mender client → theia-update → supervisor
+                                                   (UCM, when several boards update together)
 ```
 
 Two planes, two authorities behind one surface:
