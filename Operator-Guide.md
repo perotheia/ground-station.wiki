@@ -141,7 +141,8 @@ in once; it does not mean that the device runs. So each row also says:
 - **when it last asked the server**: "asked today" or "last asked 22 Dec". Mender
   keeps this by the day only (it writes the time at a day's first asking, by
   UTC), so the page claims no more than the day: "asked today" is not "is
-  running now". A device that has not asked on the present day is marked
+  running now", and a board switched off an hour ago still reads "asked
+  today". A device that has not asked on the present day is marked
   **silent**. Where the Ground Station can reach the board itself, the answer of
   its `com` service, which is of this moment, stands beside it.
 
@@ -163,9 +164,16 @@ Mender's state for it and the result:
   rollout was made, 14 min ago". This is a statement, not an error: a board that
   asks every half hour is well at minute 14. While no device has asked at all
   the line reads "not begun". Beside it is **Stop waiting: end the rollout**.
-  Nothing ends a rollout by itself; a person decides. A device that had not
-  asked by then is not given the package any more and is listed as aborted;
-  what another device had already kept stays kept.
+  The button is offered only while no device of the rollout is at work:
+  ending a rollout also takes back what a device is installing at that
+  moment. Nothing ends a rollout by itself; a person decides. A device that
+  had not asked by then is not given the package any more and is listed as
+  aborted; what another device had already kept stays kept. A device that is
+  switched on later is told "no update available" and stays on what it runs.
+
+In the list of rollouts, one that was ended before any device had been given
+the package reads **ended: no device was given it**, and the action history
+shows it as cancelled, never as done.
 
 The same rule for "silent" is used in **Phased rollout** (the silent devices of
 the chosen group are named: the step they are in waits for them) and in a
