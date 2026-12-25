@@ -121,3 +121,103 @@ The app plane exchanges freely on a fixed runtime; a Rollout advances a device
 group onto a new SWP with compatibility gating.
 
 ![Rollout — runtime compatibility gate](img/ch06-rollout-compat.png)
+
+## 8 — Rollouts: one package to chosen devices
+
+The **Rollouts** view has two buttons. **New Rollout** sends one package from the
+Mender server to the devices you tick; one device is the everyday case while an
+app is being developed. **Phased rollout** takes a named group of devices to a
+published version of an app in several steps that you advance one by one.
+
+In **New Rollout** you choose the package and tick the devices. The list has
+every device that is *accepted* in Mender. Accepted means that its key was let
+in once; it does not mean that the device runs. So each row also says:
+
+- how the device is called: its own name or its address, and the first eight
+  signs of its Mender id. Boards made from one image share a host name, so the
+  host name is never used to tell them apart;
+- what it has installed and which base runtime it runs. A package that does not
+  run on that runtime is flagged in the row, and the Ground Station refuses it;
+- **when it last asked the server**: "asked today" or "last asked 22 Dec". Mender
+  keeps this by the day only (it writes the time at a day's first asking, by
+  UTC), so the page claims no more than the day: "asked today" is not "is
+  running now". A device that has not asked on the present day is marked
+  **silent**. Where the Ground Station can reach the board itself, the answer of
+  its `com` service, which is of this moment, stands beside it.
+
+A silent device can still be ticked (it may be switched on a minute later). A
+line above the button then says that the rollout will wait for it. An unsigned
+package brings its own warning, which must be confirmed.
+
+After **Create Rollout** the rollout's own page opens. It shows each device with
+Mender's state for it and the result:
+
+- **success: committed on every device**: every device runs the new package and
+  kept it;
+- **rolled back to …**: a device took it, its processes did not stay up, and it
+  went back by itself; the last lines of its update log are shown;
+- **refused: still on …**: the device did not take it and nothing was changed;
+- **in progress**. A device that asks the server is handed the rollout; one that
+  has not asked since the rollout was made is waited for. From two minutes on
+  the line says so: "waiting for *device*: it has not asked the server since the
+  rollout was made, 14 min ago". This is a statement, not an error: a board that
+  asks every half hour is well at minute 14. While no device has asked at all
+  the line reads "not begun". Beside it is **Stop waiting: end the rollout**.
+  Nothing ends a rollout by itself; a person decides. A device that had not
+  asked by then is not given the package any more and is listed as aborted;
+  what another device had already kept stays kept.
+
+The same rule for "silent" is used in **Phased rollout** (the silent devices of
+the chosen group are named: the step they are in waits for them) and in a
+device's panel on the **Fleet** view.
+
+## 9 — Vehicles: an update that all boards keep or none
+
+Several boards can be one vehicle (**Fleet**, **Add device**, "one of several
+boards of a vehicle"). The **Vehicles** view lists each vehicle with its boards
+and updates them together: either every board keeps the new packages or every
+board goes back to what it ran before. On the boards this is the work of the
+vehicle's `ucm` service and of `theia-update` on each board; the page starts it
+and shows it.
+
+Packages for this are made with `theia release-swp … --together`; the
+**Releases** view marks them "several boards". They are offered only here, not
+in New Rollout.
+
+**Update all boards** opens a dialog with one row for each board. Choose a
+package for a board, or "leave as it is". Choosing one fills the same choice in
+for the other boards; change those that get another one. A board that already
+runs its package gets nothing and counts as done. The button names how many
+boards change.
+
+While an update runs, the page shows for each board what Mender says and what
+the board itself says, and the state of the whole:
+
+| The page says | What it means |
+|---|---|
+| under way | the boards are fetching, laying and checking their packages |
+| every board runs it and waits for the word | all boards run the new packages and have checked them; none has kept them yet |
+| kept: every board writes it down | the word to keep was given; the boards are making it lasting |
+| done: every board runs it | every board kept it |
+| taken back on every board | one board failed or stayed silent, or a person said so: every board runs again what it ran before, and the page names the board and the reason |
+| broken: not every board kept it, a person is needed | the boards disagree; see below |
+
+Who gives the word to keep is a setting of the vehicle. As shipped the vehicle
+gives it itself as soon as every board has checked its package. With
+`require_user_confirm` set in the vehicle's `ucm` configuration it waits for a
+person, and the page offers **Keep it on all boards**. **Take it back** is
+offered as long as nothing has been kept.
+
+A board that has checked its package and is then not heard of any more is named
+("switched off? Without it nothing is kept"), and the word to keep is not passed
+on until every board has shown itself once more. A vehicle whose boards do not
+all get there within the time allowed takes the update back by itself; the page
+shows how much of that time is left.
+
+After **broken** the page offers both ways out, each as one button: bring the
+boards that went back to the new packages, or take the boards that kept them to
+the former ones again.
+
+The view's changing calls are `POST /api/vehicles/{id}/update`, `…/go` and
+`…/back`; like every changing call of the Ground Station they need its key.
+
