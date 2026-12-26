@@ -4,6 +4,9 @@ Stand up the Ground Station: the Mender OTA gateway + the GS containers. The GS 
 a standalone `docker compose` — it never compiles or checks out the Theia source;
 its only coupling to the fleet is the `.mender` artifact contract.
 
+Which keys the ground station holds and which it must never hold, and how boards, stations and people prove
+themselves to it, are rules of the [security model](https://github.com/perotheia/theia/wiki/Security-Model) (sections 3, 7 and 10).
+
 **What must be true of the network:** `gs-web` adds the API key to every `/api` call it
 proxies (`web/nginx.conf.template`), so whoever can reach the web port can deploy to the
 fleet without a key. That is why `docker-compose.yml` binds that port to `GS_BIND`, by
